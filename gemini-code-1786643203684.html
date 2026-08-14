@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EQUILIBRIO 8 | Pitch, Costos, Financiamiento y ROI</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 32'%3E%3Cpath d='M31 16C31 8 22 4 14 8C6 12 6 20 14 24C22 28 31 24 31 16C31 10 37 6 44 8C50 10 50 22 44 24C37 26 31 22 31 16' fill='none' stroke='%2314b8a6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: {
+      colors: {
+        e8: { orange:'#F97316', yellowdark:'#D97706', yellowlight:'#FDE047', green:'#22C55E', turquoise:'#14B8A6', sky:'#38BDF8', pink:'#EC4899', blue:'#3B82F6' }
+      },
+      fontFamily: { sans:['Plus Jakarta Sans','sans-serif'], mono:['JetBrains Mono','monospace'] }
+    } }
+  }
+</script>
+<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Plus Jakarta Sans',sans-serif; background:#030712; color:#f3f4f6; overflow-x:hidden;}
+  .glass-card{background:rgba(15,23,42,0.75); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,0.08); box-shadow:0 25px 50px -12px rgba(0,0,0,0.7), inset 0 1px 0 0 rgba(255,255,255,0.1);}
+  .neon-glow-cyan{box-shadow:0 0 35px -5px rgba(20,184,166,.4);}
+  .neon-glow-pink{box-shadow:0 0 35px -5px rgba(236,72,153,.4);}
+  .text-gradient{background:linear-gradient(90deg,#F97316 0%,#D97706 14%,#FDE047 29%,#22C55E 43%,#14B8A6 57%,#38BDF8 71%,#EC4899 86%,#3B82F6 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent;}
+  .slide-anim{animation:fadeInScale .4s cubic-bezier(.16,1,.3,1) forwards;}
+  @keyframes fadeInScale{0%{opacity:0; transform:scale(.98) translateY(8px);}100%{opacity:1; transform:scale(1) translateY(0);}}
+  ::-webkit-scrollbar{width:8px;} ::-webkit-scrollbar-track{background:#030712;} ::-webkit-scrollbar-thumb{background:#1e293b; border-radius:4px;}
+  [contenteditable]:focus{outline:2px solid #14b8a6; border-radius:8px; padding:2px 6px; background:rgba(20,184,166,0.1);}
+  
+  .presentation-mode header, .presentation-mode .admin-controls, .presentation-mode footer { display: none !important; }
+  .presentation-mode main { min-height: 100vh !important; max-width: 100% !important; padding: 2rem !important; }
+  .presentation-mode .glass-card { border: none !important; background: rgba(15,23,42,0.95) !important; }
+  .presentation-mode [contenteditable] { outline: none !important; background: transparent !important; }
+</style>
+</head>
+<body x-data="editablePitch()" x-init="init()" :class="isFullScreen ? 'presentation-mode p-0' : 'p-4 sm:p-8'" class="min-h-screen flex flex-col antialiased selection:bg-teal-500 selection:text-slate-950 transition-all">
+
+  <!-- Fondo decorativo -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full blur-[150px] opacity-20 bg-teal-500"></div>
+    <div class="absolute -bottom-40 -right-40 w-[520px] h-[520px] rounded-full blur-[150px] opacity-20 bg-pink-500"></div>
+  </div>
+
+  <div class="max-w-4xl mx-auto w-full flex flex-col flex-1 justify-between gap-6">
+    
+    <!-- HEADER -->
+    <header class="flex items-center justify-between border-b border-white/10 pb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center neon-glow-cyan p-2">
+          <svg viewBox="0 0 64 32" class="w-full h-full" fill="none">
+            <defs><linearGradient id="e8grad" x1="0" y1="0" x2="64" y2="32"><stop offset="0%" stop-color="#F97316"/><stop offset="57%" stop-color="#14B8A6"/><stop offset="100%" stop-color="#3B82F6"/></linearGradient></defs>
+            <path d="M31 16C31 8 22 4 14 8C6 12 6 20 14 24C22 28 31 24 31 16C31 10 37 6 44 8C50 10 50 22 44 24C37 26 31 22 31 16" stroke="url(#e8grad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold text-white tracking-tight">EQUILIBRIO <span class="text-gradient">8</span></h1>
+          <p class="text-[10px] text-slate-400 uppercase tracking-widest font-mono">Pitch de Inversión, Costos y ROI</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button @click="saveChanges()" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+          <span>💾</span> Guardar Cambios
+        </button>
+        <button @click="toggleFullScreen()" class="bg-gradient-to-r from-teal-400 to-sky-500 text-slate-950 text-xs font-extrabold px-4 py-2 rounded-xl transition shadow-md flex items-center gap-1.5">
+          <span>🖥️</span> Pantalla Completa
+        </button>
+        <div class="text-xs font-mono text-teal-400 bg-teal-500/10 border border-teal-500/30 px-3 py-1.5 rounded-full">
+          Diapositiva <span x-text="currentSlide+1"></span> / <span x-text="slides.length"></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTROLES DE ADMINISTRACIÓN -->
+    <div class="admin-controls bg-slate-900/80 border border-white/10 px-4 py-3 rounded-2xl flex items-center justify-between flex-wrap gap-2 text-xs">
+      <div class="flex items-center gap-2 text-slate-300">
+        <span>💡 Haz clic en cualquier texto para editar montos, porcentajes o condiciones comerciales.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button @click="addSlide()" class="bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 border border-teal-500/40 font-bold px-3 py-1.5 rounded-xl transition">
+          + Agregar Diapositiva
+        </button>
+        <button @click="removeSlide()" x-show="slides.length > 1" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold px-3 py-1.5 rounded-xl transition">
+          🗑️ Eliminar Actual
+        </button>
+        <button @click="resetToDefault()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-1.5 rounded-xl transition">
+          Restaurar Originales
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENIDO DE LA DIAPOSITIVA -->
+    <main class="flex-1 flex items-center justify-center my-2 relative">
+      <button x-show="isFullScreen" @click="toggleFullScreen()" class="absolute top-4 right-4 z-50 bg-slate-900/80 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl border border-white/20 shadow-xl backdrop-blur-md">
+        ✕ Salir (Esc)
+      </button>
+
+      <div class="glass-card p-6 sm:p-12 rounded-[2.5rem] w-full slide-anim neon-glow-pink space-y-5 relative overflow-hidden" :key="currentSlide">
+        
+        <!-- Diapositiva 1: Portada -->
+        <template x-if="currentSlide===0">
+          <div class="text-center space-y-6 py-4">
+            <div class="w-24 h-24 mx-auto rounded-3xl bg-slate-950 border border-white/10 flex items-center justify-center neon-glow-cyan p-5 shadow-2xl">
+              <svg viewBox="0 0 64 32" class="w-full h-full" fill="none">
+                <path d="M31 16C31 8 22 4 14 8C6 12 6 20 14 24C22 28 31 24 31 16C31 10 37 6 44 8C50 10 50 22 44 24C37 26 31 22 31 16" stroke="url(#e8grad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="space-y-3">
+              <span class="inline-block px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-bold uppercase tracking-widest text-teal-400 font-mono" contenteditable="true" x-text="slides[0].tag" @blur="slides[0].tag=$event.target.innerText"></span>
+              <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight" contenteditable="true" x-text="slides[0].title" @blur="slides[0].title=$event.target.innerText"></h2>
+            </div>
+            <div class="max-w-xl mx-auto bg-teal-500/10 border border-teal-500/30 p-5 rounded-2xl italic text-teal-200 text-base sm:text-lg font-serif" contenteditable="true" x-text="slides[0].subtitle" @blur="slides[0].subtitle=$event.target.innerText"></div>
+          </div>
+        </template>
+
+        <!-- Demás diapositivas -->
+        <template x-if="currentSlide!==0">
+          <div class="space-y-5">
+            <span class="inline-block px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-bold uppercase tracking-widest text-teal-400 font-mono" contenteditable="true" x-text="slides[currentSlide].tag" @blur="slides[currentSlide].tag=$event.target.innerText"></span>
+            
+            <h2 class="text-xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight" contenteditable="true" x-text="slides[currentSlide].title" @blur="slides[currentSlide].title=$event.target.innerText"></h2>
+            
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed font-medium" contenteditable="true" x-text="slides[currentSlide].subtitle" @blur="slides[currentSlide].subtitle=$event.target.innerText"></p>
+
+            <!-- Tarjetas de apoyo (bullets) -->
+            <template x-if="slides[currentSlide].type==='bullets'">
+              <div class="space-y-3 pt-1">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <template x-for="(b, bi) in slides[currentSlide].items" :key="bi">
+                    <div class="bg-slate-900/80 border border-white/5 p-4 rounded-2xl space-y-1.5 relative group">
+                      <div class="flex justify-between items-center admin-controls">
+                        <span class="text-lg" contenteditable="true" x-text="b.ic" @blur="slides[currentSlide].items[bi].ic=$event.target.innerText"></span>
+                        <button @click="removeBullet(bi)" class="text-rose-400 text-xs opacity-0 group-hover:opacity-100 transition" title="Eliminar tarjeta">✕</button>
+                      </div>
+                      <div class="text-lg presentation-mode" x-text="b.ic"></div>
+                      <h4 class="font-extrabold text-xs sm:text-sm text-white" contenteditable="true" x-text="b.t" @blur="slides[currentSlide].items[bi].t=$event.target.innerText"></h4>
+                      <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed" contenteditable="true" x-text="b.d" @blur="slides[currentSlide].items[bi].d=$event.target.innerText"></p>
+                    </div>
+                  </template>
+                </div>
+                <div class="admin-controls text-right">
+                  <button @click="addBullet()" class="text-xs font-bold text-teal-400 hover:underline bg-teal-500/10 px-3 py-1 rounded-lg border border-teal-500/20">
+                    + Añadir elemento
+                  </button>
+                </div>
+              </div>
+            </template>
+
+            <!-- Bloque especial para Citas / Texto largo -->
+            <template x-if="slides[currentSlide].type==='quote'">
+              <div class="bg-teal-500/10 border border-teal-500/30 p-5 rounded-2xl italic text-teal-200 text-sm sm:text-base font-serif" contenteditable="true" x-text="slides[currentSlide].quoteText" @blur="slides[currentSlide].quoteText=$event.target.innerText"></div>
+            </template>
+          </div>
+        </template>
+
+      </div>
+    </main>
+
+    <!-- NAVEGACIÓN INFERIOR -->
+    <footer class="flex items-center justify-between border-t border-white/10 pt-4">
+      <button @click="prevSlide()" :disabled="currentSlide===0" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition disabled:opacity-30">
+        ← Anterior
+      </button>
+      <div class="flex gap-1.5 flex-wrap justify-center max-w-md">
+        <template x-for="(s, idx) in slides" :key="idx">
+          <button @click="currentSlide=idx" class="w-2.5 h-2.5 rounded-full transition" :class="currentSlide===idx ? 'bg-teal-400 w-6' : 'bg-slate-700'"></button>
+        </template>
+      </div>
+      <button @click="nextSlide()" :disabled="currentSlide===slides.length-1" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-400 to-sky-500 text-slate-950 text-xs font-extrabold transition shadow-lg disabled:opacity-30">
+        Siguiente →
+      </button>
+    </footer>
+
+  </div>
+
+<script>
+function editablePitch(){
+  return {
+    currentSlide: 0,
+    isFullScreen: false,
+    defaultSlides: [
+      {
+        tag:'01 — Apertura',
+        title:'EQUILIBRIO 8',
+        subtitle:'"Cuidar a quienes educan para transformar la experiencia de aprender." — Eight Academy, Quito[cite: 1].',
+        type:'quote',
+        quoteText:''
+      },
+      {
+        tag:'02 — El Problema',
+        title:'Una realidad invisible con impacto directo',
+        subtitle:'La alta carga operativa, administrativa y el soporte emocional generan factores de riesgo que afectan el clima escolar y la retención del talento[cite: 1].',
+        type:'bullets',
+        items:[
+          {ic:'🔥', t:'Desgaste docente', d:'Sobrecarga administrativa y emocional acumulada en secundaria y bachillerato.'},
+          {ic:'📉', t:'Impacto institucional', d:'Afecta la motivación, el ausentismo y el clima de trabajo[cite: 1].'},
+          {ic:'🛡️', t:'Nuestra postura', d:'No patologizamos al docente; analizamos factores organizacionales[cite: 1].'}
+        ]
+      },
+      {
+        tag:'03 — La Solución',
+        title:'EQUILIBRIO 8: Smart Teacher Companion',
+        subtitle:'Una aplicación web interactiva diseñada exclusivamente para acompañar, regular y organizar el bienestar del profesor en pocos minutos al día.',
+        type:'bullets',
+        items:[
+          {ic:'⚡', t:'Check-in Emocional', d:'Registro diario rápido con recomendaciones personalizadas.'},
+          {ic:'🧠', t:'E8 Lab (Reset 90)', d:'Microexperiencias y respiración guiada para recuperar el foco mental.'},
+          {ic:'📋', t:'Mi Día (Top 3)', d:'Organizador ágil de prioridades para evitar la saturación.'}
+        ]
+      },
+      {
+        tag:'04 — Costos y Modelo de Negocio',
+        title:'Estructura de Costos y Monetización (SaaS B2B)',
+        subtitle:'Modelo de suscripción institucional anual escalable adaptado a colegios y redes educativas.',
+        type:'bullets',
+        items:[
+          {ic:'💻', t:'Desarrollo e Infraestructura', d:'Optimización de servidores en la nube y seguridad de datos cifrados.'},
+          {ic:'🏫', t:'Licenciamiento B2B', d:'Tarifa anual por institución según volumen de profesores activos.'},
+          {ic:'⚙️', t:'Soporte y Onboarding', d:'Capacitación inicial y acompañamiento continuo al equipo directivo.'}
+        ]
+      },
+      {
+        tag:'05 — Financiamiento y Asignación de Capital',
+        title:'Inyección de Capital para Escalamiento',
+        subtitle:'Buscamos financiamiento estratégico para acelerar el despliegue comercial y la mejora tecnológica.',
+        type:'bullets',
+        items:[
+          {ic:'🚀', t:'Expansión Comercial (45%)', d:'Estrategia de ventas B2B directa a instituciones educativas en Ecuador y la región.'},
+          {ic:'🛠️', t:'Optimización Tech (35%)', d:'Escalamiento de la aplicación web y analítica institucional.'},
+          {ic:'👥', t:'Talento Clave (20%)', d:'Consolidación del equipo de operaciones y éxito del cliente.'}
+        ]
+      },
+      {
+        tag:'06 — Retorno de Inversión (ROI)',
+        title:'¿Por qué es altamente rentable para las instituciones?',
+        subtitle:'El bienestar del docente se traduce directamente en eficiencia financiera y mejora de indicadores clave.',
+        type:'bullets',
+        items:[
+          {ic:'💰', t:'Reducción de Ausentismo', d:'Disminución de bajas laborales asociadas al estrés crónico.'},
+          {ic:'🌟', t:'Retención de Talento', d:'Menor rotación del cuerpo docente, reduciendo costos de contratación.'},
+          {ic:'📈', t:'Clima Institucional', d:'Mejora medible en los indicadores de satisfacción y rendimiento escolar.'}
+        ]
+      },
+      {
+        tag:'07 — Confidencialidad y Ética',
+        title:'Privacidad absoluta: tu espacio es tuyo',
+        subtitle:'Lo que el docente registra en su espacio personal es estrictamente confidencial. La institución solo visualiza métricas agregadas y anónimas[cite: 1, 2].',
+        type:'quote',
+        quoteText:'Bienestar ≠ evaluación disciplinaria. Un principio ético no negociable en Eight Academy[cite: 1].'
+      },
+      {
+        tag:'08 — Cierre y Llamado a la Acción',
+        title:'Transformar la experiencia de aprender cuidando al docente',
+        subtitle:'Equilibrio 8 es una herramienta ligera, elegante y profundamente humana lista para escalar. ¡Invierta con nosotros[cite: 1, 2]!',
+        type:'quote',
+        quoteText:'"EQUILIBRIO 8 — Quito, Ecuador. Cuidar a quienes educan[cite: 1]."'
+      }
+    ],
+    slides: [],
+
+    init(){
+      const saved = localStorage.getItem('equilibrio8_pitch_pro');
+      if(saved){
+        try { this.slides = JSON.parse(saved); } catch(e){ this.slides = JSON.parse(JSON.stringify(this.defaultSlides)); }
+      } else {
+        this.slides = JSON.parse(JSON.stringify(this.defaultSlides));
+      }
+
+      window.addEventListener('keydown', (e)=>{
+        if(e.key==='ArrowRight' || e.key==='PageDown') this.nextSlide();
+        if(e.key==='ArrowLeft' || e.key==='PageUp') this.prevSlide();
+        if(e.key==='Escape' && this.isFullScreen) this.isFullScreen = false;
+      });
+    },
+
+    saveChanges(){
+      localStorage.setItem('equilibrio8_pitch_pro', JSON.stringify(this.slides));
+      alert('¡Cambios guardados con éxito!');
+    },
+
+    resetToDefault(){
+      if(confirm('¿Deseas restaurar las diapositivas originales?')){
+        this.slides = JSON.parse(JSON.stringify(this.defaultSlides));
+        localStorage.removeItem('equilibrio8_pitch_pro');
+        this.currentSlide = 0;
+      }
+    },
+
+    toggleFullScreen(){
+      this.isFullScreen = !this.isFullScreen;
+      if(this.isFullScreen && document.documentElement.requestFullscreen){
+        document.documentElement.requestFullscreen().catch(()=>{});
+      } else if(!this.isFullScreen && document.exitFullscreen && document.fullscreenElement){
+        document.exitFullscreen().catch(()=>{});
+      }
+    },
+
+    nextSlide(){ if(this.currentSlide < this.slides.length-1) this.currentSlide++; },
+    prevSlide(){ if(this.currentSlide > 0) this.currentSlide--; },
+
+    addSlide(){
+      this.slides.push({
+        tag:'0'+(this.slides.length+1)+' — Nuevo Aspecto',
+        title:'Título de la diapositiva',
+        subtitle:'Escribe aquí el texto principal o descripción de este aspecto.',
+        type:'bullets',
+        items:[
+          {ic:'💡', t:'Punto 1', d:'Descripción breve.'},
+          {ic:'🚀', t:'Punto 2', d:'Descripción breve.'},
+          {ic:'🎯', t:'Punto 3', d:'Descripción breve.'}
+        ]
+      });
+      this.currentSlide = this.slides.length - 1;
+    },
+
+    removeSlide(){
+      if(this.slides.length > 1){
+        this.slides.splice(this.currentSlide, 1);
+        if(this.currentSlide >= this.slides.length) this.currentSlide = this.slides.length - 1;
+      }
+    },
+
+    addBullet(){
+      if(this.slides[this.currentSlide].items){
+        this.slides[this.currentSlide].items.push({ic:'✨', t:'Nuevo punto', d:'Escribe los detalles aquí.'});
+      }
+    },
+
+    removeBullet(index){
+      if(this.slides[this.currentSlide].items && this.slides[this.currentSlide].items.length > 1){
+        this.slides[this.currentSlide].items.splice(index, 1);
+      }
+    }
+  }
+}
+</script>
+</body>
+</html>
